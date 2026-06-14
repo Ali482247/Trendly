@@ -1,0 +1,46 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Build outputs
+**/bin
+**/obj
+**/out
+[Dd]ebug
+[Rr]elease
+publish
+
+# IDE / Editor
+.vs
+.vscode
+.idea
+*.user
+*.suo
+*.userprefs
+
+# Logs and temp
+**/log
+**/logs
+*.log
+[Tt]mp
+[Tt]emp
+
+# Test / coverage
+**/TestResults
+**/*.Tests
+**/coverage*
+*.trx
+*.coverage
+
+# Misc
+**/*.http
+**/Dockerfile*
+**/.dockerignore
+**/docker-compose*
+.env
+.env.*
+!.env.example
+
+# Playwright browsers (will be present in base image or installed at runtime)
+**/playwright-browsers

@@ -1,0 +1,885 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Trendly</name>
+    </assembly>
+    <members>
+        <member name="P:Trendly.Contracts.Brands.BrandInvitationDto.Token">
+            <summary>Only included when server just created the invite (so the owner can share the link once).</summary>
+        </member>
+        <member name="P:Trendly.Contracts.Collaboration.ApplicationDto.InfluencerHandle">
+            <summary>Primary social handle (e.g. Instagram username), if any.</summary>
+        </member>
+        <member name="P:Trendly.Contracts.Collaboration.ApplicationDto.InfluencerPlatform">
+            <summary>Provider of the primary social account (Instagram, TikTok, ...), if any.</summary>
+        </member>
+        <member name="P:Trendly.Contracts.Collaboration.ApplicationDto.InfluencerAvatarUrl">
+            <summary>Resolved profile picture URL, if any.</summary>
+        </member>
+        <member name="P:Trendly.Contracts.Collaboration.ApplicationDto.InfluencerEngagementRate">
+            <summary>Decimal fraction (e.g. 0.019807 → 1.98%). Multiply by 100 when displaying.</summary>
+        </member>
+        <member name="P:Trendly.Contracts.Collaboration.ContentDto.FileName">
+            <summary>Original uploaded filename, useful for display + extension-based icons.</summary>
+        </member>
+        <member name="P:Trendly.Contracts.Collaboration.ContentDto.MimeType">
+            <summary>e.g. image/jpeg, video/mp4. The frontend uses the prefix to decide rendering.</summary>
+        </member>
+        <member name="P:Trendly.Contracts.Disputes.OpenDisputeRequest.FileIds">
+            <summary>
+            Optional file IDs to attach to the dispute. Persisted as the initiator's
+            first message in the dispute chat so they appear inline alongside follow-up messages.
+            </summary>
+        </member>
+        <member name="P:Trendly.Contracts.Influencers.SocialAccountSummaryDto.AverageLikes">
+            <summary>Average likes across the most recently sampled posts (3 by default).</summary>
+        </member>
+        <member name="P:Trendly.Contracts.Influencers.SocialAccountSummaryDto.AverageComments">
+            <summary>Average comments across the most recently sampled posts (3 by default).</summary>
+        </member>
+        <member name="P:Trendly.Contracts.Influencers.InfluencerDiscoveryQuery.MinAge">
+            <summary>Minimum age in years (computed from DateOfBirth). Profiles without DoB are excluded when this is set.</summary>
+        </member>
+        <member name="P:Trendly.Contracts.Influencers.InfluencerDiscoveryQuery.MaxAge">
+            <summary>Maximum age in years (computed from DateOfBirth). Profiles without DoB are excluded when this is set.</summary>
+        </member>
+        <member name="P:Trendly.Contracts.Influencers.InfluencerDiscoveryQuery.MinEngagementRate">
+            <summary>Minimum engagement rate (e.g. 0.05 for 5%) on any linked social account.</summary>
+        </member>
+        <member name="P:Trendly.Contracts.Influencers.InfluencerDiscoveryQuery.MaxEngagementRate">
+            <summary>Maximum engagement rate on any linked social account.</summary>
+        </member>
+        <member name="P:Trendly.Contracts.Influencers.InfluencerDiscoveryQuery.SocialNetworks">
+            <summary>Restrict to profiles that have at least one connected account on the listed providers.</summary>
+        </member>
+        <member name="M:Trendly.Controllers.AgencyController.Get(System.Threading.CancellationToken)">
+            <summary>Get the agency the current user belongs to.</summary>
+        </member>
+        <member name="M:Trendly.Controllers.AgencyController.GetStats(System.Threading.CancellationToken)">
+            <summary>Get dashboard stats for the current user's agency.</summary>
+        </member>
+        <member name="M:Trendly.Controllers.AgencyController.Create(Trendly.Contracts.Agency.CreateAgencyRequest,System.Threading.CancellationToken)">
+            <summary>Create a new agency (caller becomes Owner).</summary>
+        </member>
+        <member name="M:Trendly.Controllers.AgencyController.Update(Trendly.Contracts.Agency.UpdateAgencyRequest,System.Threading.CancellationToken)">
+            <summary>Update agency profile (Owner/Admin only).</summary>
+        </member>
+        <member name="M:Trendly.Controllers.CategoriesController.List(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Lists all categories. <c>lang</c> overrides the request locale (uz/ru/en);
+            <c>search</c> filters by name in any locale (case-insensitive contains).
+            </summary>
+        </member>
+        <member name="M:Trendly.Controllers.InfluencerFoldersController.ListItems(System.Guid,System.Nullable{System.Guid},System.Threading.CancellationToken)">
+            <summary>
+            List items across the brand's folders. <c>folderId</c> filters to a single
+            folder; omit it to get every influencer the brand has saved (deduped via
+            the unique (folder, influencer) constraint).
+            </summary>
+        </member>
+        <member name="M:Trendly.Controllers.InfluencersController.Compare(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Compare-by-slugs. Each slug is either an InfluencerProfile.Id GUID or a social-handle.
+            </summary>
+        </member>
+        <member name="M:Trendly.Controllers.OneIdController.Login">
+            <summary>
+            1-Qadam: Foydalanuvchini OneID tizimiga login qilish uchun yo'naltirish
+            API ni chaqirish uchun manzil: /OneId/Login
+            </summary>
+        </member>
+        <member name="M:Trendly.Controllers.OneIdController.Callback(System.String)">
+            <summary>
+            2- va 3-Qadam: OneID dan qaytgan kodni qabul qilish (Webhook)
+            Manzil: /oneidwebhook
+            </summary>
+        </member>
+        <member name="M:Trendly.Controllers.SocialController.OAuthStart(System.String,System.String)">
+            <summary>
+            Provider-agnostic OAuth start. Returns the provider's authorization URL the
+            frontend should open. The state token round-trips through the callback so the
+            user identity can be recovered without a session cookie.
+            </summary>
+        </member>
+        <member name="M:Trendly.Controllers.SocialController.OAuthCallback(System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Provider-agnostic OAuth callback. Exchanges the auth code for tokens, persists
+            the social account on the initiating influencer's profile (recovered from the
+            signed state), and redirects the user back to the FE with a status hint.
+            </summary>
+        </member>
+        <member name="M:Trendly.Controllers.SoliqIntegrationController.TestAuth">
+            <summary>
+            Soliq tizimi bilan avtorizatsiyani (login/parol) test qilish
+            </summary>
+        </member>
+        <member name="M:Trendly.Controllers.SoliqIntegrationController.GetCrtTest(System.Object)">
+            <summary>
+            TEST: Test (crt) faylini olish
+            URL: /emr-api/application/add/test
+            </summary>
+        </member>
+        <member name="M:Trendly.Controllers.SoliqIntegrationController.GetCrtProd(System.Object)">
+            <summary>
+            BOEVOY: Boevoy (Production) (crt) faylini olish
+            URL: /emr-api/application/add
+            </summary>
+        </member>
+        <member name="M:Trendly.Controllers.SoliqIntegrationController.SendReceiptTest(System.Object)">
+            <summary>
+            TEST: Test cheklarni OFDga yuborish
+            URL: https://test.ofd.uz/emp/v3/receipt
+            </summary>
+        </member>
+        <member name="M:Trendly.Controllers.SoliqIntegrationController.SendReceiptProd(System.Object)">
+            <summary>
+            BOEVOY: Boevoy (Production) cheklarni OFDga yuborish
+            URL: https://emp.soliq.uz/emp/v3/receipt
+            </summary>
+        </member>
+        <member name="T:Trendly.Conventions.ApiVersionPrefixConvention">
+             <summary>
+             Applies a single API version prefix (e.g. "api/v1") to every controller route,
+             so individual controllers don't have to repeat it in their [Route(...)].
+            
+             Controllers that want to opt out simply use an absolute route that starts
+             with `/` (or `~/`) - those bypass the prefix and act as explicit overrides.
+             </summary>
+        </member>
+        <member name="T:Trendly.Conventions.LenientEnumStringConverterFactory">
+             <summary>
+             JSON converter factory for enum properties (both <c>TEnum</c> and
+             <c>Nullable&lt;TEnum&gt;</c>) that is deliberately lenient about wire
+             formats the frontend tends to send:
+            
+             <list type="bullet">
+               <item><c>""</c> / whitespace on a nullable enum → <c>null</c></item>
+               <item><c>"BrandAwareness"</c> exact-case → match (existing behavior)</item>
+               <item><c>"brandAwareness"</c> case-insensitive → match</item>
+               <item><c>"brand_awareness"</c>, <c>"brand-awareness"</c>, <c>"brand awareness"</c>
+                     → match by stripping <c>_-</c> / whitespace before comparing</item>
+               <item>Numeric value → match if defined on the enum</item>
+             </list>
+            
+             The strict <see cref="T:System.Text.Json.Serialization.JsonStringEnumConverter"/> rejects everything except
+             the first two, which causes deserialization to fail and the controller's
+             <c>req</c> parameter to come through as null. Keeping this lenient at the
+             edge means the frontend can ship snake_case without coordinating a release.
+             Required (non-nullable) enums still reject empty strings - only nullable
+             targets fall through to <c>null</c>.
+             </summary>
+        </member>
+        <member name="F:Trendly.Conventions.EnumNameLookup`1.ByNormalizedName">
+            <summary>Map of normalized name (lowercased, no <c>_-</c>/whitespace) → enum value.</summary>
+        </member>
+        <member name="T:Trendly.Middleware.LocaleCultureMiddleware">
+            <summary>
+            Picks the request's culture. Accept-Language header wins because it
+            represents the user's *current* UI choice, which can change mid-session.
+            The JWT `locale` claim is the fallback (carries the stored preference
+            from the last login), and the configured <see cref="P:Trendly.Options.LocaleOptions.Default"/>
+            is the ultimate default.
+            </summary>
+        </member>
+        <member name="F:Trendly.Middleware.LocaleCultureMiddleware.RequestLocaleKey">
+            <summary>Resolved <see cref="T:Trendly.Models.Locale"/> for the current request.</summary>
+        </member>
+        <member name="M:Trendly.Middleware.HttpContextLocaleExtensions.GetRequestLocale(Microsoft.AspNetCore.Http.HttpContext)">
+            <summary>
+            Returns the locale resolved by <see cref="T:Trendly.Middleware.LocaleCultureMiddleware"/> for this request.
+            Falls back to <see cref="P:Trendly.Options.LocaleOptions.Default"/> if the middleware didn't run
+            (e.g., code path outside the normal pipeline).
+            </summary>
+        </member>
+        <member name="T:Trendly.Migrations.InitialCreate">
+            <inheritdoc />
+        </member>
+        <member name="M:Trendly.Migrations.InitialCreate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Trendly.Migrations.InitialCreate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Trendly.Migrations.InitialCreate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Trendly.Migrations.AddFinanceTables">
+            <inheritdoc />
+        </member>
+        <member name="M:Trendly.Migrations.AddFinanceTables.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Trendly.Migrations.AddFinanceTables.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Trendly.Migrations.AddFinanceTables.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Trendly.Migrations.AddInfluencerFolders">
+            <inheritdoc />
+        </member>
+        <member name="M:Trendly.Migrations.AddInfluencerFolders.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Trendly.Migrations.AddInfluencerFolders.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Trendly.Migrations.AddInfluencerFolders.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Trendly.Migrations.AddAgencyRole">
+            <inheritdoc />
+        </member>
+        <member name="M:Trendly.Migrations.AddAgencyRole.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Trendly.Migrations.AddAgencyRole.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Trendly.Migrations.AddAgencyRole.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Trendly.OpenApi.BearerSecuritySchemeTransformer">
+            <summary>
+            Registers a Bearer JWT security scheme on the generated OpenAPI document.
+            Swagger UI renders this as an "Authorize" button where you paste a token
+            once and it's attached to every request.
+            </summary>
+        </member>
+        <member name="T:Trendly.Options.InfluencerSeedOptions">
+             <summary>
+             Controls the bulk-seed of discovered influencer profiles from a CSV catalog
+             and the cadence of the Business Discovery hydration worker.
+            
+             Facebook Graph rate limit (Instagram Platform, applies to Business Discovery):
+               Calls within 24h = 4800 × Impressions   (rolling, per app + caller IG user)
+             Source: https://developers.facebook.com/docs/graph-api/overview/rate-limiting
+            
+             Tier targets (one Business Discovery call per profile):
+               • Standard floor (1 impression / 24h):  4800/24h ≈ 200 calls/hour
+                   BatchSize=10, BatchDelaySeconds=180  → 200/hour (~exactly at the cap)
+               • Enterprise (active caller, ≥24 impressions / 24h):  ≥4800 calls/hour
+                   BatchSize=50, BatchDelaySeconds=45   → 4000/hour (~83 % headroom)
+            
+             Defaults below are tuned for Enterprise: ~4000 calls/hour, hydrating a
+             1000-row catalog in ~15 minutes. Cranking the batch size or shortening the
+             delay further trips Graph's rolling limit, which the discovery service
+             converts into a 15-minute circuit-breaker cooldown - net throughput drops.
+             Drop to Standard values (BatchSize=10, BatchDelaySeconds=180) when the
+             caller IG account has near-zero impressions or the app is still on the
+             Standard tier.
+             </summary>
+        </member>
+        <member name="P:Trendly.Options.InfluencerSeedOptions.Enabled">
+            <summary>If false, no seeding and no sync runs (useful for migrations and tests).</summary>
+        </member>
+        <member name="P:Trendly.Options.InfluencerSeedOptions.CatalogPath">
+            <summary>
+            Path to the CSV catalog. The header row names each platform column
+            (case-insensitive, mapped to <c>SocialProvider</c>). Resolved relative
+            to the host's content root when not absolute.
+            </summary>
+        </member>
+        <member name="P:Trendly.Options.InfluencerSeedOptions.BatchSize">
+            <summary>How many rows the worker processes per tick.</summary>
+        </member>
+        <member name="P:Trendly.Options.InfluencerSeedOptions.BatchDelaySeconds">
+            <summary>Delay between batches.</summary>
+        </member>
+        <member name="P:Trendly.Options.InfluencerSeedOptions.StaleDays">
+            <summary>How long after the last sync a row is considered stale and re-fetched.</summary>
+        </member>
+        <member name="P:Trendly.Options.InfluencerSeedOptions.IdleDays">
+            <summary>Sleep between full passes when no rows are stale.</summary>
+        </member>
+        <member name="P:Trendly.Options.InfluencerSeedOptions.MaxRetryAttempts">
+            <summary>
+            Number of times the worker re-queues a handle after a transient
+            discovery failure (network/timeout/429/5xx/auth) before dropping it.
+            A handle that hits the limit is removed from the queue without a DB
+            row - operators see a single Warning log line so they can investigate.
+            </summary>
+        </member>
+        <member name="P:Trendly.Options.LocaleOptions.Default">
+            <summary>
+            Locale used when a request carries no Accept-Language header and no
+            JWT locale claim, and when a user signs up without choosing one.
+            </summary>
+        </member>
+        <member name="T:Trendly.Options.RedisOptions">
+            <summary>
+            Redis configuration. When <see cref="P:Trendly.Options.RedisOptions.ConnectionString"/> is empty, the app
+            falls back to in-memory implementations of <c>ISocialCache</c> and
+            <c>ISocialQueue</c> so dev environments and tests don't require a running
+            Redis. In production set the connection string and Redis becomes the
+            shared source of truth for caches and per-platform seed queues.
+            </summary>
+        </member>
+        <member name="P:Trendly.Options.RedisOptions.ConnectionString">
+            <summary>
+            StackExchange.Redis-compatible connection string (e.g. <c>localhost:6379</c>
+            or <c>redis-host:6379,password=...,ssl=true</c>). Empty/null disables Redis.
+            </summary>
+        </member>
+        <member name="P:Trendly.Options.RedisOptions.InstanceName">
+            <summary>
+            Key prefix applied to every Redis key the app writes. Lets multiple
+            environments share one Redis without colliding.
+            </summary>
+        </member>
+        <member name="P:Trendly.Options.RedisOptions.DefaultCacheTtlMinutes">
+            <summary>Default TTL for cache entries that don't specify one.</summary>
+        </member>
+        <member name="P:Trendly.Options.VerificationCodeOptions.DevStaticCode">
+            <summary>
+            While SMS/email senders are stubbed, every generated code is this literal value.
+            Remove once a real sender is wired.
+            </summary>
+        </member>
+        <member name="T:Trendly.Services.Caching.InMemorySocialCache">
+            <summary>
+            Fallback <see cref="T:Trendly.Services.Caching.ISocialCache"/> for environments without Redis.
+            Process-local; not safe across instances. Uses the same logical
+            (provider/topic/key) namespace as the Redis impl so swapping is a
+            drop-in operation.
+            </summary>
+        </member>
+        <member name="T:Trendly.Services.Caching.InMemorySocialQueue">
+            <summary>
+            Fallback <see cref="T:Trendly.Services.Caching.ISocialQueue"/> backed by per-provider concurrent
+            queues. Process-local - fine for dev/test, not for multi-instance prod.
+            </summary>
+        </member>
+        <member name="T:Trendly.Services.Caching.ISocialCache">
+             <summary>
+             Provider-aware cache. Every key is namespaced by <see cref="T:Trendly.Models.SocialProvider"/>
+             so the same logical key (e.g. a username) cannot collide across platforms,
+             and so entries can be operated on per-platform (e.g. invalidate all Instagram
+             caches without touching YouTube).
+            
+             The Redis-backed implementation uses keys shaped like
+             <c>trendly:cache:instagram:profile:{handle}</c>. The in-memory fallback
+             uses the same logical namespacing so swapping implementations is safe.
+            
+             Values are JSON-serialized. <c>null</c> from <see cref="M:Trendly.Services.Caching.ISocialCache.GetAsync``1(Trendly.Models.SocialProvider,System.String,System.String,System.Threading.CancellationToken)"/>
+             always means "miss" - there is no separate "stored null" sentinel.
+             </summary>
+        </member>
+        <member name="T:Trendly.Services.Caching.ISocialQueue">
+             <summary>
+             Per-platform work queue. Each <see cref="T:Trendly.Models.SocialProvider"/> gets its own
+             FIFO queue (Redis list when enabled; an in-memory channel otherwise).
+            
+             Used for "to-be-processed" handles surfaced by the seeder so multiple
+             worker instances can compete for items, and so adding a new platform
+             (YouTube, TikTok, …) requires no schema change - just a new key namespace.
+            
+             Values stored on the queue are short strings (a handle or an opaque job
+             payload). Callers serialize/deserialize their own structured data.
+             </summary>
+        </member>
+        <member name="M:Trendly.Services.Caching.ISocialQueue.EnqueueAsync(Trendly.Models.SocialProvider,System.String,System.Threading.CancellationToken)">
+            <summary>Pushes <paramref name="value"/> onto the tail of the queue.</summary>
+        </member>
+        <member name="M:Trendly.Services.Caching.ISocialQueue.EnqueueManyAsync(Trendly.Models.SocialProvider,System.Collections.Generic.IEnumerable{System.String},System.Threading.CancellationToken)">
+            <summary>Pushes a batch onto the queue in one round-trip when supported.</summary>
+        </member>
+        <member name="M:Trendly.Services.Caching.ISocialQueue.DequeueAsync(Trendly.Models.SocialProvider,System.Threading.CancellationToken)">
+            <summary>Pops one value from the head of the queue. Returns null when empty.</summary>
+        </member>
+        <member name="M:Trendly.Services.Caching.ISocialQueue.RequeueAsync(Trendly.Models.SocialProvider,System.String,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Re-pushes a previously-dequeued <paramref name="value"/> after a transient
+            failure. Increments the per-value attempt counter; once it reaches
+            <paramref name="maxAttempts"/> the value is dropped instead of pushed.
+            Returns <c>true</c> when the value was re-queued, <c>false</c> when the
+            retry budget was exhausted (caller should give up).
+            </summary>
+        </member>
+        <member name="M:Trendly.Services.Caching.ISocialQueue.ClearAttemptsAsync(Trendly.Models.SocialProvider,System.String,System.Threading.CancellationToken)">
+            <summary>Resets the attempt counter for a value (call on terminal success/permanent-drop).</summary>
+        </member>
+        <member name="M:Trendly.Services.Caching.ISocialQueue.CountAsync(Trendly.Models.SocialProvider,System.Threading.CancellationToken)">
+            <summary>Current depth of the queue (best-effort; may race).</summary>
+        </member>
+        <member name="T:Trendly.Services.Caching.RedisKeyspace">
+             <summary>
+             Centralizes the Redis key naming convention so cache and queue
+             implementations stay aligned. The shape is:
+            
+             <code>
+             {instance}cache:{provider}:{topic}:{key}     ← cache entries
+             {instance}queue:{provider}                   ← per-provider seed queue
+             {instance}queue:{provider}:attempts          ← per-handle retry counter (Redis hash)
+             </code>
+            
+             Keeping this in one place means adding a new platform (YouTube, TikTok,
+             …) is just a new <see cref="T:Trendly.Models.SocialProvider"/> enum value - no new keys
+             to invent, no risk of typos diverging across services.
+             </summary>
+        </member>
+        <member name="T:Trendly.Services.Caching.RedisSocialCache">
+            <summary>
+            Redis-backed <see cref="T:Trendly.Services.Caching.ISocialCache"/>. Values are JSON-serialized.
+            Logs and swallows transient connection errors so a Redis outage degrades
+            to "always miss" instead of taking the request down.
+            </summary>
+        </member>
+        <member name="T:Trendly.Services.Caching.RedisSocialQueue">
+            <summary>
+            Redis list-backed <see cref="T:Trendly.Services.Caching.ISocialQueue"/>. Producers <c>RPUSH</c> handles
+            onto the per-provider list; consumers <c>LPOP</c> them off - a simple,
+            horizontally scalable FIFO. Multiple worker instances can compete for items
+            without coordination.
+            </summary>
+        </member>
+        <member name="M:Trendly.Services.CampaignService.ValidateUpsert(Trendly.Contracts.Campaigns.UpsertCampaignRequest)">
+            <summary>
+            Mirrors <c>contract.ts</c>'s validateStep1..8 from the FE wizard so the
+            backend rejects the same payloads the FE form would. Returns the first
+            failed error code, or null when the payload is valid. Keep parallel
+            with <c>trendly-frontend/src/features/campaign/api/contract.ts</c>.
+            </summary>
+        </member>
+        <member name="M:Trendly.Services.CampaignService.MergeForValidation(Trendly.Models.Campaign,Trendly.Contracts.Campaigns.UpsertCampaignRequest,System.Collections.Generic.List{System.Guid})">
+            <summary>
+            Project an existing Campaign + a partial Update request into a synthetic
+            UpsertCampaignRequest, so <see cref="M:Trendly.Services.CampaignService.ValidateUpsert(Trendly.Contracts.Campaigns.UpsertCampaignRequest)"/> can run the same
+            checks against the post-merge state.
+            </summary>
+        </member>
+        <member name="M:Trendly.Services.IFileStorageService.StoreAsync(System.IO.Stream,System.String,System.String,System.Nullable{System.Guid},System.Threading.CancellationToken)">
+            <summary>
+            Stores arbitrary stream content as a new file row. Used by ingestion paths
+            (e.g. avatar re-hosting) where there is no IFormFile.
+            </summary>
+        </member>
+        <member name="M:Trendly.Services.IFileStorageService.DeleteAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Hard-deletes both the DB row and the stored object. No-op if the row is missing.
+            </summary>
+        </member>
+        <member name="M:Trendly.Services.InfluencerService.ListablePredicate">
+            <summary>
+            Public-surface gate: hide stub rows that the Business Discovery worker
+            hasn't hydrated yet. Claimed profiles (a real user has linked their
+            account) are always visible; discovered profiles must have at least
+            one social account with a synced stats row.
+            </summary>
+        </member>
+        <member name="M:Trendly.Services.InfluencerService.TryAppendInstagramFallbackAsync(System.String,System.Int32,System.Collections.Generic.IReadOnlyList{Trendly.Contracts.Influencers.InfluencerSummaryDto},System.Threading.CancellationToken)">
+             <summary>
+             When the search term looks like an Instagram handle and the local DB has
+             no exact match, fetches the profile from Business Discovery and persists
+             it (mirroring the seeded-stub shape, but already hydrated). Returns the
+             freshly-loaded summary so it can be prepended to the result page.
+            
+             Returns <c>null</c> when:
+             <list type="bullet">
+             <item>the request is past page 1 (the fallback only fires once per query)</item>
+             <item>the search term doesn't look like a handle</item>
+             <item>an exact-handle row is already present in <paramref name="dbItems"/></item>
+             <item>Business Discovery has no credentials, returns nothing, or errors out</item>
+             </list>
+             </summary>
+        </member>
+        <member name="M:Trendly.Services.InfluencerService.LooksLikeInstagramHandle(System.String)">
+            <summary>
+            Instagram handle constraints: 3-30 characters, letters/digits/underscores/dots only.
+            The lower bound (3) keeps short keystrokes like "ab" from triggering an external API call.
+            </summary>
+        </member>
+        <member name="M:Trendly.Services.InfluencerService.TryPersistInstagramHandleAsync(System.String,System.Threading.CancellationToken)">
+             <summary>
+             Pulls the IG profile from Business Discovery and persists it as a real
+             <see cref="T:Trendly.Models.InfluencerProfile"/> + <see cref="T:Trendly.Models.SocialAccount"/> + stats row.
+             Subsequent searches for the same handle hit the local catalog instead of
+             the remote API.
+            
+             Returns the new profile id, or <c>null</c> when the discovery call yielded
+             nothing (no credentials, IG returned an error, network failure, etc.).
+             </summary>
+        </member>
+        <member name="M:Trendly.Services.InfluencerService.BuildPersistedEntities(System.String,Trendly.Services.Social.InstagramDiscoveryResult,System.Nullable{System.Guid})">
+            <summary>
+            Builds the three rows that mirror what the seeder + sync worker would
+            have produced together: a profile, its primary IG social account, and an
+            already-hydrated stats row. Timestamps are taken from a single moment
+            so created/updated/synced fields stay consistent across the trio.
+            </summary>
+        </member>
+        <member name="M:Trendly.Services.InfluencerService.Load(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Loads an influencer profile by id (including avatar file, categories,
+            and social accounts with their stats) and projects it onto the public
+            summary DTO that the API and the frontend share.
+            </summary>
+        </member>
+        <member name="M:Trendly.Services.InfluencerService.CompareAsync(System.Collections.Generic.IEnumerable{System.String},System.Threading.CancellationToken)">
+            <summary>
+            Resolve a list of slugs (each is either a profile-id GUID or a social handle)
+            and return the matching influencer summaries. Order preserves the input slugs;
+            unresolved slugs are skipped.
+            </summary>
+        </member>
+        <member name="M:Trendly.Services.InfluencerService.RecommendedAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Cheap default ranking: highest follower count across any linked social account, ascending name as tiebreaker.
+            </summary>
+        </member>
+        <member name="M:Trendly.Services.InfluencerService.RecentAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Recently joined / claimed profiles, falling back to recently-created
+            stub rows so the FE always has something to show in the "New on Trendly"
+            shelf even before any users have claimed their profile.
+            </summary>
+        </member>
+        <member name="T:Trendly.Services.Social.IDiscoveryCredentialSeeder">
+             <summary>
+             One-shot bootstrap of the Instagram Business Discovery credential into the
+             <see cref="T:Trendly.Models.ServiceCredential"/> table.
+            
+             Boot rule:
+             <list type="number">
+             <item>If an active, non-expired <c>FacebookDiscovery/Discovery</c> row exists,
+               keep it - the DB is the source of truth and ops may have rotated it
+               manually or via OAuth refresh.</item>
+             <item>Otherwise, take the short-lived token from <c>Instagram:DiscoveryToken</c>
+               and exchange it for a long-lived (~60 day) token via Graph
+               <c>/oauth/access_token?grant_type=fb_exchange_token</c>. Store the
+               exchanged token plus its <c>ExpiresAt</c>.</item>
+             <item>If the exchange fails (e.g. the configured token is already a page
+               token, or any HTTP error), store the configured token as-is so the worker
+               can still attempt calls - the circuit breaker in
+               <see cref="T:Trendly.Services.Social.InstagramDiscoveryService"/> handles auth failures cleanly.</item>
+             </list>
+             </summary>
+        </member>
+        <member name="M:Trendly.Services.Social.IDiscoveryCredentialSeeder.EnsureAsync(System.Threading.CancellationToken)">
+            <summary>
+            Ensures the <c>FacebookDiscovery/Discovery</c> credential row is present
+            and usable. Returns <c>true</c> when a new row was inserted (or replaced
+            an expired one), <c>false</c> when the existing row was kept or no
+            config was available to bootstrap from.
+            </summary>
+        </member>
+        <member name="M:Trendly.Services.Social.DiscoveryCredentialSeeder.TryExchangeForLongLivedAsync(Trendly.Services.Social.DiscoveryCredentialSeeder.BootstrapConfig,System.Threading.CancellationToken)">
+            <summary>
+            Calls <c>GET /oauth/access_token?grant_type=fb_exchange_token</c> to
+            upgrade the configured short-lived token to a long-lived (~60 day) one.
+            Returns <c>null</c> on any failure - the caller falls back to storing
+            the configured token as-is.
+            </summary>
+        </member>
+        <member name="M:Trendly.Services.Social.DiscoveryCredentialSeeder.TokensMatch(Trendly.Models.ServiceCredential,Trendly.Services.Social.DiscoveryCredentialSeeder.BootstrapConfig)">
+             <summary>
+             Checks whether the existing DB row was bootstrapped from the same
+             short-lived config token currently in <c>appsettings.json</c>. A
+             mismatch means the operator rotated the config and we should replace
+             the DB row on next boot.
+            
+             Compares against the SHA-256 of the source token stashed in
+             <c>Notes.sourceConfigTokenHash</c> rather than the AccessToken itself
+             (the DB row may hold an exchanged long-lived token, which would never
+             equal the configured short-lived token directly).
+             </summary>
+        </member>
+        <member name="T:Trendly.Services.Social.IInfluencerAvatarService">
+            <summary>
+            Re-hosts a remote avatar URL (Meta CDN) into our <see cref="T:Trendly.Services.IFileStorageService"/>.
+            Used by the influencer sync worker so every profile picture lives behind
+            /api/v1/files/{id} regardless of whether the source CDN URL has expired.
+            </summary>
+        </member>
+        <member name="M:Trendly.Services.Social.IInfluencerAvatarService.DownloadAndStoreAsync(System.Nullable{System.Guid},System.String,System.Threading.CancellationToken)">
+            <summary>
+            Downloads <paramref name="remoteUrl"/>, persists it via the file storage,
+            returns the new file id. If <paramref name="previousFileId"/> is set and
+            a new file was stored, the previous one is deleted on a best-effort basis.
+            Returns null if the URL is empty or the fetch failed.
+            </summary>
+        </member>
+        <member name="T:Trendly.Services.Social.DiscoveryOutcome">
+            <summary>
+            Outcome of a single Business Discovery call. Lets the worker decide
+            whether to ack the handle (drop from queue), retry it later, or stop
+            retrying it forever.
+            </summary>
+        </member>
+        <member name="F:Trendly.Services.Social.DiscoveryOutcome.Ok">
+            <summary>Discovery returned a usable payload - caller should persist/update.</summary>
+        </member>
+        <member name="F:Trendly.Services.Social.DiscoveryOutcome.Transient">
+            <summary>
+            Network error, timeout, 401/403 (token issue), 429, or 5xx. The handle
+            is fine in principle; just couldn't fetch right now. Caller should
+            re-queue / leave the row alone.
+            </summary>
+        </member>
+        <member name="F:Trendly.Services.Social.DiscoveryOutcome.Permanent">
+            <summary>
+            FB says the handle isn't usable: doesn't exist, not a Business
+            account, private, or any other 4xx that won't resolve by retrying.
+            Caller should drop the handle from the queue and not write to DB.
+            </summary>
+        </member>
+        <member name="T:Trendly.Services.Social.IInstagramDiscoveryService">
+            <summary>
+            Pulls a single Instagram profile from the Business Discovery Graph API.
+            Returns an <see cref="T:Trendly.Services.Social.DiscoveryOutcome"/>-tagged response so callers can
+            distinguish retryable failures from terminal ones.
+            </summary>
+        </member>
+        <member name="M:Trendly.Services.Social.IInstagramDiscoveryService.HasCredentialsAsync(System.Threading.CancellationToken)">
+            <summary>
+            True when the active token + caller IG user id have been resolved (DB or config).
+            The worker uses this to short-circuit a batch when there's nothing to call.
+            </summary>
+        </member>
+        <member name="T:Trendly.Services.Social.IInfluencerSeeder">
+             <summary>
+             One-shot startup seeder: reads a CSV catalog where each header column names
+             a <see cref="T:Trendly.Models.SocialProvider"/> (case-insensitive) and each row is one
+             influencer with optional handles per platform. For each non-empty cell,
+             it checks whether a <see cref="T:Trendly.Models.SocialAccount"/> with that
+             (provider, handle) already exists; if not, it pushes the handle onto the
+             per-platform <see cref="T:Trendly.Services.Caching.ISocialQueue"/>. The discovery worker drains the
+             queue and creates real DB rows only when Business Discovery succeeds -
+             so the DB never holds a "pending" placeholder we couldn't resolve.
+            
+             Example CSV:
+             <code>
+             instagram,youtube
+             s_bakieva,
+             leo_17s,leo17channel
+             </code>
+             </summary>
+        </member>
+        <member name="M:Trendly.Services.Social.IInfluencerSeeder.SeedAsync(System.Threading.CancellationToken)">
+            <summary>Returns the number of handles enqueued this run (0 means everything was already seeded).</summary>
+        </member>
+        <member name="M:Trendly.Services.Social.InfluencerSeeder.ParseCatalogAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Reads the CSV and yields one <see cref="T:Trendly.Services.Social.InfluencerSeeder.CatalogRow"/> per non-blank line.
+            Header parsing is case-insensitive and silently skips columns whose name
+            doesn't match a <see cref="T:Trendly.Models.SocialProvider"/> - this lets ops add columns
+            (notes, source URL, …) without a code change.
+            </summary>
+        </member>
+        <member name="M:Trendly.Services.Social.InfluencerSeeder.SplitCsvLine(System.String)">
+            <summary>Lightweight CSV split: trims cells, no quoted-comma support (handles don't contain commas).</summary>
+        </member>
+        <member name="M:Trendly.Services.Social.InfluencerSeeder.LoadExistingHandlesAsync(System.Collections.Generic.IReadOnlyCollection{Trendly.Services.Social.InfluencerSeeder.CatalogRow},System.Threading.CancellationToken)">
+            <summary>
+            Pre-loads the existing (provider, handle) pairs in one round-trip so the
+            enqueue loop can decide locally whether each cell is already seeded.
+            </summary>
+        </member>
+        <member name="T:Trendly.Services.Social.InfluencerSyncWorker">
+             <summary>
+             Hydrates Instagram handles via Business Discovery on a rate-limited cadence.
+            
+             Cadence:
+               • Startup: run the credential bootstrap + influencer-CSV seeder, then
+                 immediately process the first batch.
+               • While the queue has work AND credentials are configured: drain
+                 <c>BatchSize</c> handles, sleep <c>BatchDelaySeconds</c>, repeat.
+               • Empty queue but stale rows in DB: refresh up to <c>BatchSize</c> of
+                 them per tick.
+               • Nothing to do: sleep <c>IdleDays</c>, then re-evaluate.
+               • No credentials: sleep <c>NoCredentialsBackoff</c> so the operator can
+                 configure a token without the worker burning CPU.
+            
+             New-handle outcomes:
+               • <see cref="F:Trendly.Services.Social.DiscoveryOutcome.Ok"/>       → insert profile + account + stats.
+               • <see cref="F:Trendly.Services.Social.DiscoveryOutcome.Permanent"/> → drop from queue, do not insert.
+               • <see cref="F:Trendly.Services.Social.DiscoveryOutcome.Transient"/> → re-queue with attempt counter,
+                                                             give up after <c>MaxRetryAttempts</c>.
+            
+             Stale-row outcomes (row already in DB):
+               • <see cref="F:Trendly.Services.Social.DiscoveryOutcome.Ok"/>       → update.
+               • <see cref="F:Trendly.Services.Social.DiscoveryOutcome.Permanent"/> → leave row as-is (do not update).
+               • <see cref="F:Trendly.Services.Social.DiscoveryOutcome.Transient"/> → leave row as-is (will retry next pass).
+             </summary>
+        </member>
+        <member name="M:Trendly.Services.Social.InfluencerSyncWorker.ProcessTickAsync(System.IServiceProvider,Trendly.Options.InfluencerSeedOptions,System.Threading.CancellationToken)">
+            <summary>
+            One worker tick. First drains the per-provider Redis seed queue (new
+            handles); if there's still budget left and the queue is empty, refreshes
+            stale rows already in the DB. Returns the total number of handles
+            touched so the caller can decide between the active and idle delay.
+            </summary>
+        </member>
+        <member name="M:Trendly.Services.Social.InfluencerSyncWorker.ProcessNewHandlesAsync(System.IServiceProvider,Trendly.Options.InfluencerSeedOptions,System.Threading.CancellationToken)">
+            <summary>
+            Drains up to <see cref="P:Trendly.Options.InfluencerSeedOptions.BatchSize"/> handles from
+            the seed queue. For each handle: race-checks the DB, calls discovery,
+            then inserts on Ok / re-queues on Transient / drops on Permanent.
+            </summary>
+        </member>
+        <member name="M:Trendly.Services.Social.InfluencerSyncWorker.ProcessStaleRowsAsync(System.IServiceProvider,Trendly.Options.InfluencerSeedOptions,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Refreshes up to <paramref name="budget"/> already-hydrated rows whose
+            <c>LastSyncedAt</c> is older than <c>StaleDays</c>. On error, leaves the
+            row untouched (per ops decision: never overwrite good data with a
+            transient or permanent failure response).
+            </summary>
+        </member>
+        <member name="M:Trendly.Services.Social.InfluencerSyncWorker.PersistNewProfileAsync(Trendly.Data.ApplicationDbContext,Trendly.Services.Social.IInfluencerAvatarService,System.String,Trendly.Services.Social.InstagramDiscoveryResult,System.Threading.CancellationToken)">
+            <summary>
+            Inserts a brand-new <see cref="T:Trendly.Models.InfluencerProfile"/>, its primary
+            <see cref="T:Trendly.Models.SocialAccount"/>, and the hydrated <see cref="T:Trendly.Models.SocialAccountStats"/>
+            row in one transaction. Mirrors the shape produced by the in-app
+            search fallback so both code paths converge on identical persistence.
+            </summary>
+        </member>
+        <member name="M:Trendly.Services.Social.InfluencerSyncWorker.ApplyRefreshAsync(Trendly.Data.ApplicationDbContext,Trendly.Services.Social.IInfluencerAvatarService,Trendly.Models.SocialAccount,Trendly.Services.Social.InstagramDiscoveryResult,System.Threading.CancellationToken)">
+            <summary>
+            Updates an existing row with the latest discovery snapshot. Each field
+            is only written when the API returned a value, so a partial response
+            never wipes prior data.
+            </summary>
+        </member>
+        <member name="T:Trendly.Services.Social.InstagramDiscoveryService">
+             <summary>
+             Pulls profile data via Facebook Graph "Business Discovery". The credential
+             lives in the <see cref="T:Trendly.Models.ServiceCredential"/> table (provider
+             <c>FacebookDiscovery</c>, purpose <c>Discovery</c>; Notes is JSON
+             <c>{ "callerIgUserId": "..." }</c>). Configuration values bootstrap that
+             row at startup; after that the DB is authoritative so manual rotation and
+             OAuth refresh stick across restarts.
+            
+             Token-broken handling: when Graph returns 401/403 we open a circuit
+             breaker (stored in <see cref="T:Trendly.Services.Caching.ISocialCache"/>, shared across instances).
+             While the circuit is open, <see cref="M:Trendly.Services.Social.InstagramDiscoveryService.HasCredentialsAsync(System.Threading.CancellationToken)"/> returns false
+             and <see cref="M:Trendly.Services.Social.InstagramDiscoveryService.PullByUsernameAsync(System.String,System.Threading.CancellationToken)"/> returns Transient without making
+             the request. This stops the worker from hammering Graph (and burning
+             quota) once we know the credentials are bad.
+             </summary>
+        </member>
+        <member name="M:Trendly.Services.Social.InstagramDiscoveryService.ClassifyErrorAsync(System.String,System.Net.HttpStatusCode,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Maps Graph error responses to <see cref="T:Trendly.Services.Social.DiscoveryOutcome"/>:
+            <list type="bullet">
+            <item><b>401/403</b> - token is bad. Trips the circuit breaker. Transient.</item>
+            <item><b>400</b> - usually "target handle is not a business account" or
+              "doesn't exist". Permanent.</item>
+            <item><b>404</b> - handle not found. Permanent.</item>
+            <item><b>429 / 5xx</b> - transient rate-limit or upstream issue.</item>
+            </list>
+            </summary>
+        </member>
+        <member name="M:Trendly.Services.Social.InstagramDiscoveryService.ParseRecentMediaAverages(System.Text.Json.JsonElement)">
+            <summary>
+            Walks the nested <c>media.data</c> array (most recent N posts) and returns
+            integer averages of <c>like_count</c> and <c>comments_count</c>, plus the
+            sample size. Posts missing a metric simply don't contribute to that
+            metric's average. Returns all-nulls when the response has no media node.
+            </summary>
+        </member>
+        <member name="T:Trendly.Services.Social.InstagramEngagement">
+            <summary>
+            Pure helpers that derive Instagram engagement metrics from the raw
+            Business Discovery response. Kept as a separate static class so both the
+            real-time discovery path (<see cref="T:Trendly.Services.InfluencerService"/>)
+            and the background hydration worker (<see cref="T:Trendly.Services.Social.InfluencerSyncWorker"/>)
+            share the exact same formula.
+            </summary>
+        </member>
+        <member name="M:Trendly.Services.Social.InstagramEngagement.RateFromAverages(System.Nullable{System.Int64},System.Nullable{System.Int64},System.Int64)">
+             <summary>
+             Engagement rate from a small post sample: <c>(avg_likes + avg_comments) / followers</c>,
+             rounded to 6 decimal places.
+            
+             Returns <c>null</c> when the inputs cannot produce a meaningful rate
+             (any of likes/comments is missing, or follower count is non-positive).
+             Callers should fall back to the previously stored value in that case.
+             </summary>
+        </member>
+        <member name="T:Trendly.Services.Social.InstagramOAuthStrategy">
+            <summary>
+            Facebook Login → Instagram Business OAuth. Exchanges short-lived token for
+            a long-lived one and resolves the connected Instagram account handle/id.
+            Configuration:
+              Instagram:AppId
+              Instagram:AppSecret
+              Instagram:ApiVersion (default v25.0)
+            </summary>
+        </member>
+        <member name="T:Trendly.Services.Social.ISocialOAuthProviderStrategy">
+            <summary>
+            Per-provider OAuth flow. Implementations encapsulate the provider's
+            authorization URL and code-for-token exchange so that adding a new social
+            network is a single class + DI registration.
+            </summary>
+        </member>
+        <member name="M:Trendly.Services.Social.ISocialOAuthProviderStrategy.BuildAuthorizationUrl(System.String,System.String)">
+            <summary>
+            Builds the provider's authorization URL the user should be redirected to.
+            <paramref name="state"/> is an opaque token round-tripped to the callback;
+            implementations must include it as the OAuth `state` param.
+            </summary>
+        </member>
+        <member name="M:Trendly.Services.Social.ISocialOAuthProviderStrategy.ExchangeAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Exchanges the auth code from the callback for the provider's tokens and a
+            <see cref="T:Trendly.Contracts.Social.ConnectSocialAccountRequest"/> ready for SocialAccountService to persist.
+            </summary>
+        </member>
+        <member name="T:Trendly.Services.Social.ISocialOAuthRegistry">
+            <summary>
+            Lookup wrapper over registered <see cref="T:Trendly.Services.Social.ISocialOAuthProviderStrategy"/> instances.
+            Adding a new provider is just <c>services.AddScoped&lt;ISocialOAuthProviderStrategy, NewProviderStrategy&gt;()</c>.
+            </summary>
+        </member>
+        <member name="T:Program">
+            <summary>
+            Auto-generated public partial Program class for top-level statement apps.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type)">
+            <summary>
+            Generates a documentation comment ID for a type.
+            Example: T:Namespace.Outer+Inner`1 becomes T:Namespace.Outer.Inner`1
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.PropertyInfo)">
+            <summary>
+            Generates a documentation comment ID for a property.
+            Example: P:Namespace.ContainingType.PropertyName or for an indexer P:Namespace.ContainingType.Item(System.Int32)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type,System.String)">
+            <summary>
+            Generates a documentation comment ID for a property given its container type and property name.
+            Example: P:Namespace.ContainingType.PropertyName
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.MethodInfo)">
+            <summary>
+            Generates a documentation comment ID for a method (or constructor).
+            For example:
+              M:Namespace.ContainingType.MethodName(ParamType1,ParamType2)~ReturnType
+              M:Namespace.ContainingType.#ctor(ParamType)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.GetTypeDocId(System.Type,System.Boolean,System.Boolean)">
+            <summary>
+            Generates a documentation ID string for a type.
+            This method handles nested types (replacing '+' with '.'),
+            generic types, arrays, pointers, by-ref types, and generic parameters.
+            The <paramref name="includeGenericArguments"/> flag controls whether
+            constructed generic type arguments are emitted, while <paramref name="omitGenericArity"/>
+            controls whether the generic arity marker (e.g. "`1") is appended.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.NormalizeDocId(System.String)">
+            <summary>
+            Normalizes a documentation comment ID to match the compiler-style format.
+            Strips the return type suffix for ordinary methods but retains it for conversion operators.
+            </summary>
+            <param name="docId">The documentation comment ID to normalize.</param>
+            <returns>The normalized documentation comment ID.</returns>
+        </member>
+    </members>
+</doc>

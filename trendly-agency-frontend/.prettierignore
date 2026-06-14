@@ -1,0 +1,6 @@
+dist
+node_modules
+pnpm-lock.yaml
+*.min.js
+public/logo.svg
+public/logo-wordmark.svg

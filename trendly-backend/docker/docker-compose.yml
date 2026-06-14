@@ -1,0 +1,104 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-trendly}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-trendly}
+      POSTGRES_DB: ${POSTGRES_DB:-trendly}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-trendly} -d ${POSTGRES_DB:-trendly}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # AOF (appendonly yes) survives restarts so the per-platform seed queues
+    # don't lose their pending handles. The 256MB cap with allkeys-lru keeps
+    # cache pressure from filling the disk.
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    # `server /data` runs the object-storage server; the console (admin UI) on
+    # 9001 is handy for browsing buckets in dev. Both ports are mapped to the
+    # host so you can hit the API from outside compose if needed.
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-trendly}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-trendly-minio-password}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - miniodata:/data
+    # No healthcheck: minio/minio ships without curl/wget, and `mc ready local`
+    # requires an alias setup. The backend tolerates MinIO being absent at boot
+    # (bucket bootstrap is wrapped in a try/catch) and reports MinIO health via
+    # /health/ready, so a started-but-not-ready MinIO is fine.
+
+  app:
+    # Off by default: local dev workflow is `docker compose up` (deps only) +
+    # `dotnet run`. Use `docker compose --profile full up` to also build and
+    # run the backend image (CI / production-like checks).
+    profiles: ["full"]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    ports:
+      - "8080:8080"
+    env_file:
+      - ../.env
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_URLS: http://+:8080
+      # Overrides for in-compose networking: app reaches DB, Redis, and MinIO
+      # via service names. Anything in ../.env wins over these defaults.
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${POSTGRES_DB:-trendly};Username=${POSTGRES_USER:-trendly};Password=${POSTGRES_PASSWORD:-trendly}
+      Redis__ConnectionString: ${REDIS_CONNECTION_STRING:-redis:6379}
+      Redis__InstanceName: ${REDIS_INSTANCE_NAME:-trendly:}
+      Minio__Endpoint: ${MINIO_ENDPOINT:-minio:9000}
+      Minio__AccessKey: ${MINIO_ROOT_USER:-trendly}
+      Minio__SecretKey: ${MINIO_ROOT_PASSWORD:-trendly-minio-password}
+      Minio__Bucket: ${MINIO_BUCKET:-trendly}
+      Minio__UseSsl: ${MINIO_USE_SSL:-false}
+    healthcheck:
+      # Hitting /health/ready (not /live) so a degraded DB/Redis is visible
+      # in `docker compose ps`. Generous start_period because EF migrations +
+      # influencer seed can run on first boot.
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/health/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
+
+volumes:
+  pgdata:
+  redisdata:
+  miniodata:
